@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useDialog } from "@/hooks/useDialog";
 import styles from "./Dashboard.module.css";
 import { recordShare } from "@/lib/record";
-import { referralLink as buildReferralLink, whatsappShareUrl } from "@/lib/referral";
+import { facebookShareUrl, referralLink as buildReferralLink, referralShortMessage, whatsappShareUrl } from "@/lib/referral";
 import OnboardingChecklist from "@/components/OnboardingChecklist";
 import ImpactLiveFeed from "@/components/ImpactLiveFeed";
 import LegacyBadge from "@/components/LegacyBadge";
@@ -43,6 +43,8 @@ export default function PartnerDashboard() {
     const [accountEmail, setAccountEmail] = useState("");
     const [milestoneFulfilled, setMilestoneFulfilled] = useState<{ [tier: number]: boolean }>({ 50: false, 100: false });
     const [userProgress, setUserProgress] = useState<any>(null);
+    // Unknown until onboarding progress loads; the rest of the profile shows once every step is done.
+    const [profileUnlocked, setProfileUnlocked] = useState<boolean | null>(null);
     const [showCashbackPulse, setShowCashbackPulse] = useState(false);
     const [showRankUp, setShowRankUp] = useState<any>(null); // { title: string, body: string, btnText: string, icon: string }
 
@@ -442,7 +444,16 @@ export default function PartnerDashboard() {
                     </div>
                 )}
 
-                <OnboardingChecklist />
+                <OnboardingChecklist onProgress={setProfileUnlocked} />
+
+                {profileUnlocked === false && (
+                    <div className={styles.card}>
+                        <h2>Your full profile is locked</h2>
+                        <p>Finish the onboarding steps above to unlock your earnings, referral tracking and payout settings.</p>
+                    </div>
+                )}
+
+                {profileUnlocked && (<>
 
                 {/* Stats Grid */}
                 <div className={styles.statsGrid}>
@@ -492,13 +503,13 @@ export default function PartnerDashboard() {
                                     <i aria-hidden="true" className="fab fa-whatsapp"></i>
                                 </button>
                                 <button
-                                    onClick={() => handleSocialShare('twitter', `https://twitter.com/intent/tweet?text=${encodeURIComponent("Check out Enchiridion! " + referralLink)}`)}
+                                    onClick={() => handleSocialShare('twitter', `https://twitter.com/intent/tweet?text=${encodeURIComponent(referralShortMessage(partnerData.refCode))}`)}
                                     aria-label="Share referral link on X" className={`${styles.socialBtn} ${styles.twitter}`}
                                 >
                                     <i aria-hidden="true" className="fab fa-x-twitter"></i>
                                 </button>
                                 <button
-                                    onClick={() => handleSocialShare('facebook', `https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(referralLink)}`)}
+                                    onClick={() => handleSocialShare('facebook', facebookShareUrl(partnerData.refCode))}
                                     aria-label="Share referral link on Facebook" className={`${styles.socialBtn} ${styles.facebook}`}
                                 >
                                     <i aria-hidden="true" className="fab fa-facebook-f"></i>
@@ -649,6 +660,7 @@ export default function PartnerDashboard() {
                         </form>
                     )}
                 </div>
+                </>)}
             </div>
 
             {/* Celebration Popup */}

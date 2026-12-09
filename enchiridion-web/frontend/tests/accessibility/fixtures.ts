@@ -40,11 +40,12 @@ export async function fixtures(page: Page, signedIn = false) {
         if (path === "/api/reviews") body = route.request().method() === "GET" ? [review] : { success: true };
         if (path === "/api/users/me") body = { name: "Example Partner", email: "reader@example.test", is_superuser: true, referral_code: "EXAMPLE" };
         if (path.endsWith("/stats")) body = stats;
-        if (path.endsWith("/progress")) body = { email: "reader@example.test", is_verified: true, is_partner: true, is_distributor: false, has_purchased_book: false };
+        if (path.endsWith("/progress")) body = { email: "reader@example.test", is_verified: true, is_partner: true, is_distributor: false, has_purchased_book: false, review_video_verified: true, has_first_referral: true, referral_code: "EXAMPLE" };
+        if (path.endsWith("/review-codes")) body = [{ email: "reader@example.test", name: "Example Partner", phone: "+2340000000000", referralCode: "EXAMPLE", reviewCode: "AB12CD34", verified: false, verifiedAt: null }];
         if (path.endsWith("/leaderboard")) body = [{ rank: 1, name: "Example Partner", email: "reader@example.test", points: 10, revenue: 1000, lifetimeEarnings: 3000, impact: "Sage" }];
         if (path.endsWith("/audit-verify")) body = { results: [{ row: 1, username: "reader@example.test", points: 10, revenue: 1000, lifetime_earnings: 3000, payout_status: "PENDING", math_ok: false, refCode: "EXAMPLE" }] };
         if (path.endsWith("/shipping-rates")) body = [{ name: "Lagos", cost: 2000, isHub: true }];
-        if (path.endsWith("/checkout-config")) body = { bookPrice: 10000 };
+        if (path.endsWith("/checkout-config")) body = { bookPrice: 10000, publicKey: "" };
         if (path.endsWith("/subscription/plans")) body = {
             currency: "NGN", price_notice: "Prices include applicable taxes.",
             renewal_terms: { automatic: "Renews until cancelled.", manual: "Does not renew automatically." },

@@ -25,7 +25,10 @@ openssl rand -hex 32
 1. Log in to the Flutterwave dashboard and switch to **Test mode** (toggle at the top).
 2. Open **Settings → API Keys**.
 3. Copy the **Secret key** into the backend variable `FLUTTERWAVE_SECRET_KEY`. It must never go in the frontend.
-4. Copy the **Public key** into the frontend variable `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY`. Only the book checkout uses it.
+4. Copy the **Public key** into the backend variable `FLUTTERWAVE_PUBLIC_KEY`. Only the book checkout uses it, and the
+   backend hands it to the browser at run time, so a corrected key works after a redeploy with no rebuild.
+   `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY` on the frontend is only a fallback. Both keys must come from the same
+   Flutterwave account and mode (test or live); `/health/ready` shows `checkout_keys: ok` when they match.
 
 ### A2. Make Enchiridion pay the fees
 
@@ -224,7 +227,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" <BACKEND>/api/v1/internal/jobs
 | --- | --- | --- |
 | Flutterwave secret key | backend | `FLUTTERWAVE_SECRET_KEY` |
 | Flutterwave webhook secret hash | backend | `FLUTTERWAVE_WEBHOOK_SECRET` |
-| Flutterwave public key | frontend | `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY` |
+| Flutterwave public key | backend (frontend fallback) | `FLUTTERWAVE_PUBLIC_KEY` (`NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY`) |
 | App's application ID | backend | `GOOGLE_PLAY_PACKAGE_NAME` |
 | `play-billing-verifier` JSON key (base64) | backend | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` |
 | Push endpoint URL | backend | `GOOGLE_RTDN_AUDIENCE` |

@@ -330,3 +330,96 @@
         max-width: 100%;
     }
 }
+/* Review video and first-referral steps */
+a.actionBtn {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+}
+
+.actionBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.stepDetail {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    color: #1e293b;
+}
+
+.stepDetail a {
+    color: #1d4ed8;
+    font-weight: 600;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.unlockForm {
+    margin-top: 12px;
+}
+
+.unlockForm label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.unlockRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.unlockRow input {
+    flex: 1 1 140px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.unlockRow .actionBtn {
+    margin-top: 0;
+    min-height: 44px;
+}
+
+.errorText {
+    color: #b91c1c;
+    margin-top: 6px;
+}
+
+.shareRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.shareBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.shareBtn.whatsapp { background: #128c4a; border-color: #128c4a; color: #fff; }
+.shareBtn.instagram { background: #c13584; border-color: #c13584; color: #fff; }
+.shareBtn.facebook { background: #1877f2; border-color: #1877f2; color: #fff; }
+
+.shareNote {
+    min-height: 1.2em;
+    margin-top: 8px;
+    color: #475569;
+    font-size: 0.9rem;
+}

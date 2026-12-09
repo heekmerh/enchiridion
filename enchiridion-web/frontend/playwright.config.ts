@@ -26,7 +26,7 @@ export default defineConfig({
             NEXT_DIST_DIR: ".next-a11y",
             NEXT_PUBLIC_SUPABASE_URL: "https://a11y.supabase.co",
             NEXT_PUBLIC_SUPABASE_ANON_KEY: "accessibility-fixture-public-key",
-            NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY: "accessibility-fixture-public-key",
+            NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY: "FLWPUBK_TEST-accessibility-fixture-X",
         },
     },
 });

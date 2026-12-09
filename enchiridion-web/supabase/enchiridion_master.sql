@@ -189,6 +189,16 @@ create table if not exists enchiridion_web.onboarding (
   last_updated       timestamptz not null default now()
 );
 
+-- Profile step "Submit your review video": each partner has a private unlock code that only admins see.
+-- An admin sends it once the video is checked (or approves directly); entering it unlocks the next step.
+alter table enchiridion_web.onboarding
+  add column if not exists review_code text not null
+    default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
+  add column if not exists review_video_verified boolean not null default false,
+  add column if not exists review_verified_at timestamptz,
+  add column if not exists review_code_attempts integer not null default 0 check (review_code_attempts >= 0);
+create unique index if not exists onboarding_review_code_key on enchiridion_web.onboarding(review_code);
+
 create table if not exists enchiridion_web.milestones (
   id             uuid primary key default gen_random_uuid(),
   partner_id     uuid not null references enchiridion_web.partners(id) on delete cascade,

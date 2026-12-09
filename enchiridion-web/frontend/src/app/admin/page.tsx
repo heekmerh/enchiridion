@@ -17,6 +17,10 @@ export default function AdminPage() {
                     <span className={styles.navIcon}>💬</span>
                     Review Moderation
                 </Link>
+                <Link href="/admin/review-codes" className={styles.navLink}>
+                    <span className={styles.navIcon}>🎥</span>
+                    Review Video Codes
+                </Link>
             </nav>
 
             <AdminTestConsole />

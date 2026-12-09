@@ -14,7 +14,7 @@ for (const path of routes) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     });
 }
-for (const path of ["/dashboard", "/admin", "/admin/reviews", "/account/subscription", "/premium/processing?reference=fixture", "/verify-email"]) {
+for (const path of ["/dashboard", "/admin", "/admin/reviews", "/admin/review-codes", "/account/subscription", "/premium/processing?reference=fixture", "/verify-email"]) {
     test(`AA signed-in fixture ${path}`, async ({ page }) => {
         await fixtures(page, true);
         await page.goto(path);
