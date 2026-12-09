@@ -7,6 +7,7 @@ import {
     NIGERIAN_STATES, StateDelivery, DeliveryPricing, getUserStats,
     normalizeStateName, isHubState, getDeliveryCost, deliveryCostLabel, FulfillmentMode,
 } from "@/lib/checkout";
+import { hubForState } from "@/lib/hubs";
 import { Book } from "@/lib/data";
 
 interface CheckoutModalProps {
@@ -29,6 +30,12 @@ interface ServerOrder {
     fulfillment: FulfillmentMode;
 }
 
+/** Drops the quotes or stray whitespace a pasted key can carry; anything but a Flutterwave public key is refused. */
+export const checkoutPublicKey = (value: string | undefined): string => {
+    const key = (value || "").trim().replace(/^["']+|["']+$/g, "").trim();
+    return key.startsWith("FLWPUBK") ? key : "";
+};
+
 export default function CheckoutModal({ book, isOpen, onClose }: CheckoutModalProps) {
     const [step, setStep] = useState<Step>("shipping");
     const [formData, setFormData] = useState({
@@ -47,6 +54,7 @@ export default function CheckoutModal({ book, isOpen, onClose }: CheckoutModalPr
     const [paymentError, setPaymentError] = useState("");
     const [bookPrice, setBookPrice] = useState<number | null>(null);
     const [pricing, setPricing] = useState<DeliveryPricing | null>(null);
+    const [configPublicKey, setConfigPublicKey] = useState("");
     const [serverOrder, setServerOrder] = useState<ServerOrder | null>(null);
     const [pendingPayment, setPendingPayment] = useState<{ transaction_id: number; tx_ref: string; email: string } | null>(null);
     const [userRegisteredState, setUserRegisteredState] = useState<string | null>(null);
@@ -75,6 +83,7 @@ export default function CheckoutModal({ book, isOpen, onClose }: CheckoutModalPr
                 const config = await response.json();
                 setBookPrice(config.bookPrice);
                 setPricing(config.delivery);
+                setConfigPublicKey(typeof config.publicKey === "string" ? config.publicKey : "");
             }).catch(() => setPaymentError("Checkout is temporarily unavailable."));
             if (!document.getElementById("flutterwave-checkout")) {
                 const script = document.createElement("script");
@@ -129,8 +138,13 @@ export default function CheckoutModal({ book, isOpen, onClose }: CheckoutModalPr
     const payWithFlutterwave = async () => {
         setPaymentError("");
         if (pendingPayment) return confirmPayment(pendingPayment);
-        const publicKey = process.env.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY;
-        if (!window.FlutterwaveCheckout || !publicKey) {
+        // The backend's runtime key wins, so a corrected key works without rebuilding the site.
+        const publicKey = checkoutPublicKey(configPublicKey || process.env.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY);
+        if (!publicKey) {
+            setPaymentError("Card payment isn't set up correctly yet. Please try again later or message us on WhatsApp.");
+            return;
+        }
+        if (!window.FlutterwaveCheckout) {
             setPaymentError("Flutterwave checkout is not available yet.");
             return;
         }
@@ -397,6 +411,9 @@ export default function CheckoutModal({ book, isOpen, onClose }: CheckoutModalPr
                                     <span>{fulfillment === "pickup" ? `Pickup in ${selectedState.name}:` : `Delivery to ${selectedState.name}:`}</span>
                                     <span>{selectedState.costLabel}</span>
                                 </div>
+                                {effectiveFulfillment === "pickup" && hubForState(selectedState.name) && (
+                                    <p className={styles.summaryRow}>Pick up at: {hubForState(selectedState.name)?.address}</p>
+                                )}
                                 <div className={styles.summaryTotal}>
                                     <span>Total:</span>
                                     <span>₦{shownTotal.toLocaleString()}</span>

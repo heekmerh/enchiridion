@@ -45,8 +45,8 @@ Backend database and provider secrets must never use the `NEXT_PUBLIC_` prefix.
 Supabase SMTP sends authentication emails; backend SMTP sends billing and offer emails.
 Keep the working Supabase Auth settings: signup code, password-reset link, and SMTP.
 
-Payment setup adds `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_SECRET`,
-`NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY`, and the Google Play variables documented in
+Payment setup adds `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_SECRET`, `FLUTTERWAVE_PUBLIC_KEY`
+(with `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY` as a frontend fallback), and the Google Play variables documented in
 `subscriptions.md`. Set `NEXT_PUBLIC_PLAY_STORE_URL` once the application ID is final.
 Checkout and Play verification require their provider credentials before testing.
 

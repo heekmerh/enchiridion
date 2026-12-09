@@ -6,8 +6,9 @@ const FALLBACK_ORIGIN = "https://www.enchiridion.site";
 export const siteOrigin = (): string =>
     typeof window === "undefined" ? FALLBACK_ORIGIN : window.location.origin;
 
+/** Opens the home page, where the book, the free sample chapter and the app are; the code is kept for checkout. */
 export const referralLink = (code: string): string =>
-    `${siteOrigin()}/refer?ref=${encodeURIComponent(code.trim())}`;
+    `${siteOrigin()}/?ref=${encodeURIComponent(code.trim())}`;
 
 /**
  * Client-side code proposed at sign-up. The database keeps it only if it is unused and matches
@@ -29,10 +30,18 @@ export const proposeReferralCode = (name: string): string => {
 
 export const referralShareMessage = (code: string): string =>
     [
-        "Hey! I've been using Enchiridion, the concise medical handbooks and app for medical students and clinicians. The official Enchiridion book is out now too.",
-        `Please use my link when you sign up or buy the book, so it counts as my referral: ${referralLink(code)}`,
-        `You can read a free sample chapter first at ${siteOrigin()}`,
+        "I've been using Enchiridion, the concise medical handbooks and app for medical students and clinicians, and the Enchiridion book is out now.",
+        `Buy the book through my link and you get 10% off your first copy: ${referralLink(code)}`,
+        "On the same site you can read a free sample chapter first and download the app.",
     ].join("\n\n");
+
+/** Short version for posts that cut long text, such as X. */
+export const referralShortMessage = (code: string): string =>
+    `Enchiridion's medical handbook and app are out. Get 10% off your first copy of the book through my link: ${referralLink(code)}`;
+
+/** Facebook takes only the link; it shows the site's own preview. Instagram has no share link at all. */
+export const facebookShareUrl = (code: string): string =>
+    `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(referralLink(code))}`;
 
 export const whatsappShareUrl = (code: string): string =>
     `https://wa.me/?text=${encodeURIComponent(referralShareMessage(code))}`;

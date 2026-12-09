@@ -11,8 +11,32 @@ from fastapi import HTTPException
 API_BASE = "https://api.flutterwave.com/v3"
 
 
+def clean_key(value: str | None) -> str:
+    """A key pasted into a dashboard often brings quotes or a trailing newline, which Flutterwave rejects."""
+    return (value or "").strip().strip("\"'").strip()
+
+
+def checkout_public_key() -> str:
+    """The public key the book checkout opens Flutterwave with. Public by design; never the secret key."""
+    value = clean_key(os.getenv("FLUTTERWAVE_PUBLIC_KEY"))
+    return value if value.startswith("FLWPUBK") else ""
+
+
+def key_status() -> str:
+    """Whether the public and secret keys are present and belong to the same mode (test or live)."""
+    public = clean_key(os.getenv("FLUTTERWAVE_PUBLIC_KEY"))
+    secret = clean_key(os.getenv("FLUTTERWAVE_SECRET_KEY"))
+    if not public:
+        return "public_key_not_set_on_backend"
+    if not public.startswith("FLWPUBK"):
+        return "public_key_invalid"
+    if secret and public.startswith("FLWPUBK_TEST") != secret.startswith("FLWSECK_TEST"):
+        return "test_and_live_keys_mixed"
+    return "ok"
+
+
 def secret_key():
-    value = os.getenv("FLUTTERWAVE_SECRET_KEY", "")
+    value = clean_key(os.getenv("FLUTTERWAVE_SECRET_KEY"))
     if not value:
         raise HTTPException(503, "Flutterwave is not configured")
     return value

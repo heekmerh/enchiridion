@@ -37,7 +37,7 @@ export default function CommunityUpdates({ endpoint, label, preview }: { endpoin
         const period = preview === "broadcast" ? 90000 : 300000;
         let interval: number | undefined;
         const refreshQuietly = () => {
-            load().then(setUpdates).catch(() => { /* Preserve available updates during a temporary outage. */ });
+            load().then(data => { setUpdates(data); setError(false); }).catch(() => { /* Preserve available updates during a temporary outage. */ });
         };
         const start = () => {
             if (interval !== undefined) return;
@@ -70,17 +70,12 @@ export default function CommunityUpdates({ endpoint, label, preview }: { endpoin
         }, preview === "broadcast" ? 6000 : showPreview ? 5000 : 60000 + Math.random() * 60000);
         return () => window.clearTimeout(timer);
     }, [preview, motionEnabled, open, updates.length, previewIndex, showPreview]);
-    async function refresh() {
-        setLoading(true);
-        setError(false);
-        try { setUpdates(await load()); }
-        catch { setError(true); }
-        finally { setLoading(false); }
-    }
+    // With nothing to show, the panel is left out rather than offering empty buttons.
+    if (loading || error || !updates.length) return null;
 
     return (
         <section className={styles.panel} aria-label={label}>
-            {preview && showPreview && !open && updates.length > 0 && <div aria-hidden="true" data-motion-preview
+            {preview && showPreview && !open && <div aria-hidden="true" data-motion-preview
                 className={preview === "broadcast" ? toastStyles.globalToastContainer : impactStyles.liveFeedContainer}>
                 <div key={previewIndex} className={preview === "broadcast" ? `${toastStyles.toast} ${toastStyles.toastEnter}` : impactStyles.toast}>
                     <div className={preview === "broadcast" ? toastStyles.toastText : impactStyles.toastText}>{updates[previewIndex % updates.length].text}</div>
@@ -91,12 +86,9 @@ export default function CommunityUpdates({ endpoint, label, preview }: { endpoin
                 <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
                     {label}
                 </button>
-                <button type="button" disabled={loading} onClick={refresh} aria-label={`Refresh ${label.toLowerCase()}`}>Refresh</button>
             </div>
-            <p role="status" className={styles.status}>{loading ? "Loading updates…" : error ? "Updates could not be loaded. Select Refresh to retry." : `${updates.length} recent updates available.`}</p>
             <div id={panelId} hidden={!open}>
-                {updates.length ? <ul>{updates.map((update, index) => <li key={update.id || index}>{update.text}</li>)}</ul>
-                    : <p>No recent updates.</p>}
+                <ul>{updates.map((update, index) => <li key={update.id || index}>{update.text}</li>)}</ul>
             </div>
         </section>
     );

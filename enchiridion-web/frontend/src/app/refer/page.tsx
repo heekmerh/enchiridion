@@ -9,6 +9,7 @@ import DistributorForm from "@/components/DistributorForm";
 import GlobalToast from "@/components/GlobalToast";
 import GoogleButton from "@/components/GoogleButton";
 import { proposeReferralCode, whatsappShareUrl } from "@/lib/referral";
+import { ENCHIRIDION_HUBS } from "@/lib/hubs";
 import { authErrorMessage, authorizedFetch, PENDING_MARKETING_KEY, signInWithGoogle, supabase, TERMS_VERSION } from "@/lib/supabase";
 
 export default function ReferralPage() {
@@ -845,14 +846,19 @@ export default function ReferralPage() {
 
                             <div className={styles.onboardingSteps}>
                                 <div className={styles.onboardingCard}>
-                                    <h3>Register as a Distributor</h3>
-                                    <p>Unlock higher earning tiers and take control of your distribution.</p>
-                                    <span className={styles.badge}>Action Required</span>
+                                    <h3>Submit your review video</h3>
+                                    <p>
+                                        Send it to our WhatsApp number{" "}
+                                        <a href="https://wa.me/2348057442660" target="_blank" rel="noopener noreferrer">+234 805 744 2660</a>{" "}
+                                        with your referral code, or tag us on Instagram and TikTok{" "}
+                                        <a href="https://www.instagram.com/enchiridion.md/" target="_blank" rel="noopener noreferrer">@enchiridion.md</a>.
+                                    </p>
                                 </div>
                                 <div className={styles.onboardingCard}>
-                                    <h3>Order the Book</h3>
-                                    <p>Get the physical copy delivered. Physical tools for a digital world.</p>
-                                    <span className={styles.badgeHighlight}>5 Points Value</span>
+                                    <h3>Register as a Distributor</h3>
+                                    <p>
+                                        Sell the book in your area. <a href="#become-distributor">Apply below</a>.
+                                    </p>
                                 </div>
                             </div>
 
@@ -941,6 +947,16 @@ export default function ReferralPage() {
                             <p>Place your first wholesale order and start distributing in your region.</p>
                         </div>
                     </div>
+
+                    <h3 className={styles.hubsHeading}>Enchiridion hubs</h3>
+                    <ul className={styles.hubList}>
+                        {ENCHIRIDION_HUBS.map(hub => (
+                            <li key={hub.city}>
+                                <h4>{hub.city} hub</h4>
+                                <address>{hub.address}</address>
+                            </li>
+                        ))}
+                    </ul>
 
                     <div className={styles.distributorFormWrapper}>
                         <DistributorForm />

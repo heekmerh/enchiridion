@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
+from fastapi.responses import JSONResponse
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 from psycopg import sql
@@ -17,7 +18,7 @@ from ..auth import current_active_user, current_active_superuser, optional_user
 from ..database import get_db
 from .. import delivery
 from ..billing import notifications
-from ..flutterwave import verify_transaction
+from ..flutterwave import checkout_public_key, verify_transaction
 from ..models import LeadCapture, DistributorLead, PayoutSettings, MarkAsPaidRequest, SessionTrack
 from ..rewards import credit, reward_referrer, process_payment, sync_verified_partner
 from .billing import flutterwave_webhook
@@ -156,7 +157,8 @@ async def referral_book_discount(db, email, ref_code, unit_price):
 
 @router.get("/checkout-config")
 async def checkout_config():
-    return {"bookPrice": float(book_price()), "currency": "NGN", "delivery": delivery.pricing_config()}
+    return {"bookPrice": float(book_price()), "currency": "NGN", "delivery": delivery.pricing_config(),
+            "publicKey": checkout_public_key()}
 
 
 @router.get("/shipping-rates")
@@ -261,7 +263,87 @@ async def progress(user=USER, db=DB):
     await sync_verified_partner(db, user)
     return {"email": user.email, "is_verified": user.is_verified, "is_partner": row["is_partner"],
             "is_distributor": row["is_distributor"], "has_purchased_book": row["has_purchased_book"],
+            "review_video_verified": row["review_video_verified"],
+            "has_first_referral": await has_first_referral(db, user), "referral_code": user.referral_code,
             "last_updated": row["last_updated"].isoformat()}
+
+
+async def has_first_referral(db, user) -> bool:
+    """True once anyone has signed up with the partner's code or a referral was credited to them."""
+    row = await (await db.execute(
+        """SELECT EXISTS (SELECT 1 FROM partners WHERE referred_by = %s AND id <> %s)
+                  OR EXISTS (SELECT 1 FROM partners WHERE id = %s AND total_referrals > 0) AS done""",
+        (user.referral_code, user.id, user.id),
+    )).fetchone()
+    return bool(row["done"])
+
+
+REVIEW_CODE_MAX_ATTEMPTS = 10
+
+
+class ReviewCodeInput(BaseModel):
+    code: str = Field(min_length=1, max_length=32)
+
+
+@router.post("/redeem-review-code")
+async def redeem_review_code(body: ReviewCodeInput, user=USER, db=DB):
+    """Unlocks the referral step with the code an admin sent after checking the partner's review video."""
+    row = await (await db.execute(
+        """INSERT INTO onboarding(user_id,is_partner) VALUES (%s,true)
+           ON CONFLICT(user_id) DO UPDATE SET last_updated=onboarding.last_updated RETURNING *""", (user.id,),
+    )).fetchone()
+    if row["review_video_verified"]:
+        return {"verified": True}
+    if row["review_code_attempts"] >= REVIEW_CODE_MAX_ATTEMPTS:
+        raise HTTPException(429, "Too many wrong codes. Message us on WhatsApp and we will unlock this step for you.")
+    entered = "".join(ch for ch in body.code.upper() if ch.isalnum())
+    if entered != row["review_code"]:
+        await db.execute("UPDATE onboarding SET review_code_attempts = review_code_attempts + 1 WHERE user_id=%s",
+                         (user.id,))
+        # Returned rather than raised, so the request's transaction commits the attempt count.
+        return JSONResponse({"detail": "That code doesn't match. Check the code we sent you and try again."}, 400)
+    await db.execute(
+        """UPDATE onboarding SET review_video_verified=true, review_verified_at=now(), last_updated=now()
+           WHERE user_id=%s""", (user.id,))
+    return {"verified": True}
+
+
+@router.get("/review-codes")
+async def review_codes(user=ADMIN, db=DB):
+    """Every partner's private review video code, for admins to send once they have checked the video."""
+    # Partners who have never opened their dashboard have no onboarding row, and so no code, yet.
+    await db.execute("INSERT INTO onboarding(user_id, is_partner) SELECT id, true FROM partners ON CONFLICT DO NOTHING")
+    rows = await (await db.execute(
+        """SELECT p.email, p.name, p.phone, p.referral_code, o.review_code, o.review_video_verified,
+                  o.review_verified_at, p.date_joined
+           FROM partners p JOIN onboarding o ON o.user_id = p.id
+           ORDER BY o.review_video_verified, p.date_joined DESC""",
+    )).fetchall()
+    return [{"email": r["email"], "name": r["name"], "phone": r["phone"], "referralCode": r["referral_code"],
+             "reviewCode": r["review_code"], "verified": r["review_video_verified"],
+             "verifiedAt": r["review_verified_at"].isoformat() if r["review_verified_at"] else None}
+            for r in rows]
+
+
+class ReviewApproval(BaseModel):
+    email: EmailStr
+
+
+@router.post("/review-codes/approve")
+async def approve_review_video(body: ReviewApproval, user=ADMIN, db=DB):
+    """Lets an admin unlock the step directly, without the partner typing the code."""
+    await db.execute(
+        """INSERT INTO onboarding(user_id, is_partner) SELECT id, true FROM partners WHERE email = %s
+           ON CONFLICT DO NOTHING""", (body.email.lower(),))
+    row = await (await db.execute(
+        """UPDATE onboarding o SET review_video_verified=true,
+                  review_verified_at=coalesce(o.review_verified_at, now()), last_updated=now()
+           FROM partners p WHERE p.id = o.user_id AND p.email = %s RETURNING o.user_id""",
+        (body.email.lower(),),
+    )).fetchone()
+    if not row:
+        raise HTTPException(404, "Partner not found")
+    return {"success": True}
 
 
 class ProgressUpdate(BaseModel):
