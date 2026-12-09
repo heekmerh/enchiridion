@@ -21,27 +21,29 @@ export default function AdminReviewCodesPage() {
     const [approving, setApproving] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    const load = useCallback(async () => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            const token = await getAccessToken();
-            const res = await fetch('/api/referral/review-codes', {
-                headers: { 'Authorization': `Bearer ${token}` },
-                cache: 'no-store',
-            });
-            if (!res.ok) throw new Error("Load failed");
-            setRows(await res.json());
-        } catch {
-            setError("Review codes could not be loaded. Use Refresh to try again.");
-        } finally {
-            setIsLoading(false);
-        }
+    const fetchRows = useCallback(async (): Promise<ReviewCodeRow[]> => {
+        const token = await getAccessToken();
+        const res = await fetch('/api/referral/review-codes', {
+            headers: { 'Authorization': `Bearer ${token}` },
+            cache: 'no-store',
+        });
+        if (!res.ok) throw new Error("Load failed");
+        return res.json();
     }, []);
+
+    const load = useCallback(() => fetchRows()
+        .then(data => { setRows(data); setError(null); })
+        .catch(() => setError("Review codes could not be loaded. Use Refresh to try again."))
+        .finally(() => setIsLoading(false)), [fetchRows]);
 
     useEffect(() => {
         load();
     }, [load]);
+
+    const refresh = () => {
+        setIsLoading(true);
+        load();
+    };
 
     const approve = async (row: ReviewCodeRow) => {
         setError(null);
@@ -74,7 +76,7 @@ export default function AdminReviewCodesPage() {
             <header className={styles.header}>
                 <div className={styles.headerTop}>
                     <h1>Review video codes</h1>
-                    <button onClick={load} className={styles.refreshBtn} disabled={isLoading}>
+                    <button onClick={refresh} className={styles.refreshBtn} disabled={isLoading}>
                         {isLoading ? 'Refreshing...' : 'Refresh'}
                     </button>
                 </div>
