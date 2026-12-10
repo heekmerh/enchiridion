@@ -32,7 +32,7 @@ openssl rand -hex 32
 
 ### A2. Make Enchiridion pay the fees
 
-Flutterwave's default is that the **customer pays the transaction fee**, which would charge more than ₦1,500 / ₦15,000.
+Flutterwave's default is that the **customer pays the transaction fee**, which would charge more than ₦3,000 / ₦30,000.
 
 1. Open **Settings → Business Preferences**.
 2. Turn **off** the option to pass transaction charges to customers.
@@ -59,7 +59,7 @@ Flutterwave emails subscribers before each renewal and, by default, those emails
 
 ### A5. Payment plans: nothing to create
 
-The backend creates a Flutterwave payment plan automatically the first time someone checks out at each price. It then appears under **Payment Plans** as, for example, "Enchiridion Premium Monthly (₦1,500)".
+The backend creates a Flutterwave payment plan automatically the first time someone checks out at each price. It then appears under **Payment Plans** as, for example, "Enchiridion Premium Monthly (₦3,000)".
 
 - **Don't** edit plan amounts in the dashboard.
 - To change a price, run `select billing.set_plan_price('premium_monthly', 'NGN', <amount>, '<reason>');` in Supabase. New checkouts get a new plan; existing subscribers keep the price they signed up at.
@@ -114,9 +114,9 @@ The backend creates a Flutterwave payment plan automatically the first time some
    - **Billing period:** Monthly
    - **Grace period:** e.g. 7 days. Users keep Premium while Google retries the payment; the backend treats this as `GRACE_PERIOD`.
    - **Account hold:** leave the default. Premium is removed while on hold.
-   - **Prices:** open **Set prices**, set Nigeria to **₦1,500**, and let Play convert the other countries (or untick the countries you don't sell in).
+   - **Prices:** open **Set prices**, set Nigeria to **₦3,000**, and let Play convert the other countries (or untick the countries you don't sell in).
    - Save, then **Activate**.
-4. Add a second base plan: `premium-annual`, auto-renewing, **Yearly**, Nigeria **₦15,000**. Activate it.
+4. Add a second base plan: `premium-annual`, auto-renewing, **Yearly**, Nigeria **₦30,000**. Activate it.
 5. **Don't add offers** (free trials, intro prices) for now. The app only shows the plain base plans, so an offer wouldn't appear until the app is changed to support it.
 
 These IDs match `lib/config/pricing_config.dart` and the rows the master SQL seeded in `billing.provider_plan_mappings`. If you use different IDs, change both places; [database.md](database.md) has the SQL.

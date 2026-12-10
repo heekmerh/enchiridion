@@ -72,7 +72,7 @@ def subscribe_on_website(client, fake, headers, plan_id="premium_monthly", auto_
                            json={"plan_id": plan_id, "auto_renew": auto_renew, "amount": 1})
     assert checkout.status_code == 200, checkout.text
     reference = checkout.json()["reference"]
-    amount = 1500 if plan_id == "premium_monthly" else 15000
+    amount = 3000 if plan_id == "premium_monthly" else 30000
     response = signed_webhook(client, successful_charge(fake, transaction_id, reference, amount))
     assert response.status_code == 200, response.text
     return reference
@@ -81,9 +81,9 @@ def subscribe_on_website(client, fake, headers, plan_id="premium_monthly", auto_
 def test_plan_catalogue_uses_server_prices(client, db_url):
     body = client.get("/api/v1/subscription/plans").json()
     plans = {plan["id"]: plan for plan in body["plans"]}
-    assert plans["premium_monthly"]["price"]["display"] == "₦1,500"
-    assert plans["premium_annual"]["price"]["display"] == "₦15,000"
-    assert plans["premium_annual"]["description"] == "Save ₦3,000 compared with twelve monthly payments."
+    assert plans["premium_monthly"]["price"]["display"] == "₦3,000"
+    assert plans["premium_annual"]["price"]["display"] == "₦30,000"
+    assert plans["premium_annual"]["description"] == "Save ₦6,000 compared with twelve monthly payments."
     assert "included" in body["price_notice"]
 
 
@@ -96,12 +96,12 @@ def test_checkout_requires_verified_account_and_ignores_client_price(client, db_
     response = client.post("/api/v1/payments/flutterwave/checkout", headers=auth_headers(user_id),
                            json={"plan_id": "premium_annual", "amount": 5})
     assert response.status_code == 200, response.text
-    assert response.json()["amount"] == 15000
+    assert response.json()["amount"] == 30000
     payment_request = next(body for method, path, body, _ in fake_flutterwave.requests if path == "/payments")
-    assert payment_request["amount"] == 15000 and payment_request["payment_options"] == "card"
+    assert payment_request["amount"] == 30000 and payment_request["payment_options"] == "card"
     assert payment_request["payment_plan"]
     session = fetch(db_url, "SELECT amount, auto_renew, status FROM billing.checkout_sessions")[0]
-    assert session == {"amount": Decimal("15000.00"), "auto_renew": True, "status": "pending"}
+    assert session == {"amount": Decimal("30000.00"), "auto_renew": True, "status": "pending"}
     with pytest.raises(psycopg.errors.RaiseException):
         with psycopg.connect(db_url) as db:
             db.execute("UPDATE billing.checkout_sessions SET amount = 1")
@@ -149,10 +149,10 @@ def test_renewal_extends_period_and_failure_is_recorded(client, db_url, fake_flu
     subscribe_on_website(client, fake_flutterwave, headers)
     plan_id = fetch(db_url, "SELECT provider_plan_id FROM billing.subscriptions")[0]["provider_plan_id"]
     first_end = fetch(db_url, "SELECT access_expires_at FROM billing.subscriptions")[0]["access_expires_at"]
-    signed_webhook(client, successful_charge(fake_flutterwave, 3001, "FLW-RENEWAL-1", 1500, payment_plan=int(plan_id)))
+    signed_webhook(client, successful_charge(fake_flutterwave, 3001, "FLW-RENEWAL-1", 3000, payment_plan=int(plan_id)))
     row = fetch(db_url, "SELECT access_expires_at, internal_state FROM billing.subscriptions")[0]
     assert row["access_expires_at"] == lifecycle.add_billing_interval(first_end, "month")
-    payload = successful_charge(fake_flutterwave, 3002, "FLW-RENEWAL-2", 1500, payment_plan=int(plan_id), status="failed")
+    payload = successful_charge(fake_flutterwave, 3002, "FLW-RENEWAL-2", 3000, payment_plan=int(plan_id), status="failed")
     signed_webhook(client, payload)
     assert fetch(db_url, "SELECT internal_state FROM billing.subscriptions")[0]["internal_state"] == "PAYMENT_FAILED"
     kinds = {row["kind"] for row in fetch(db_url, "SELECT kind FROM enchiridion_web.email_outbox")}
@@ -160,7 +160,7 @@ def test_renewal_extends_period_and_failure_is_recorded(client, db_url, fake_flu
 
 
 def test_unmatched_renewal_is_kept_for_reconciliation(client, db_url, fake_flutterwave):
-    response = signed_webhook(client, successful_charge(fake_flutterwave, 4001, "UNKNOWN", 1500, payment_plan=1))
+    response = signed_webhook(client, successful_charge(fake_flutterwave, 4001, "UNKNOWN", 3000, payment_plan=1))
     assert response.status_code == 200
     event = fetch(db_url, "SELECT processing_status, last_error FROM billing.payment_events")[0]
     assert event["processing_status"] == "failed" and "No subscription" in event["last_error"]
@@ -182,7 +182,7 @@ def test_cancellation_keeps_access_until_period_end(client, db_url, fake_flutter
 
 def cancellation_webhook(plan_id):
     return {"event": "subscription.cancelled", "data": {
-        "status": "deactivated", "currency": "NGN", "amount": 1500,
+        "status": "deactivated", "currency": "NGN", "amount": 3000,
         "customer": {"email": "reader@example.com", "full_name": "Test Reader"},
         "plan": {"id": int(plan_id), "interval": "monthly", "status": "cancel"}}}
 
@@ -209,7 +209,7 @@ def test_reconciliation_recovers_missed_webhooks_and_expires(client, db_url, fak
     headers = auth_headers(create_user(db_url))
     reference = client.post("/api/v1/payments/flutterwave/checkout", headers=headers,
                             json={"plan_id": "premium_monthly", "auto_renew": False}).json()["reference"]
-    successful_charge(fake_flutterwave, 5001, reference, 1500)
+    successful_charge(fake_flutterwave, 5001, reference, 3000)
     with psycopg.connect(db_url) as db:
         db.execute("UPDATE billing.checkout_sessions SET created_at = now() - interval '1 hour'")
     assert client.get("/api/v1/internal/jobs").status_code == 401
@@ -237,7 +237,7 @@ def google_purchase(user_id, state="SUBSCRIPTION_STATE_ACTIVE", base_plan="premi
             "productId": "enchiridion_premium",
             "expiryTime": (datetime.now(timezone.utc) + timedelta(days=days)).isoformat().replace("+00:00", "Z"),
             "autoRenewingPlan": {"autoRenewEnabled": state == "SUBSCRIPTION_STATE_ACTIVE",
-                                 "recurringPrice": {"currencyCode": "NGN", "units": "1500"}},
+                                 "recurringPrice": {"currencyCode": "NGN", "units": "3000"}},
             "offerDetails": {"basePlanId": base_plan},
             "latestSuccessfulOrderId": order,
         }],
@@ -280,8 +280,8 @@ def test_google_purchase_is_verified_acknowledged_and_bound(client, db_url, fake
     assert body["subscription"]["management"]["method"] == "google_play"
     acknowledge.assert_awaited_once_with("enchiridion_premium", "token-000000001")
     settlement = fetch(db_url, "SELECT customer_tax, provider_fee, provider_fee_tax, net_amount FROM billing.settlements")[0]
-    assert settlement == {"customer_tax": Decimal("104.65"), "provider_fee": Decimal("209.30"),
-                          "provider_fee_tax": Decimal("15.70"), "net_amount": Decimal("1170.35")}
+    assert settlement == {"customer_tax": Decimal("209.30"), "provider_fee": Decimal("418.60"),
+                          "provider_fee_tax": Decimal("31.40"), "net_amount": Decimal("2340.70")}
     intruder = create_user(db_url, "intruder@example.com")
     assert verify(client, auth_headers(intruder), "token-000000001").status_code == 409
     purchases["token-000000002"] = google_purchase(user_id, order="GPA.2-1")
@@ -393,7 +393,7 @@ def test_offer_email_is_sent_with_unsubscribe_link(client, db_url, monkeypatch):
     recipient, subject, body, headers = mailer.send_email.await_args.args
     assert recipient == "yes@example.com"
     assert subject == "Your Enchiridion account is ready. Explore Premium."
-    assert "₦1,500" in body and "₦15,000" in body and "Save ₦3,000" in body and "/unsubscribe?token=" in body
+    assert "₦3,000" in body and "₦30,000" in body and "Save ₦6,000" in body and "/unsubscribe?token=" in body
     assert headers["List-Unsubscribe"].startswith("<http")
 
 

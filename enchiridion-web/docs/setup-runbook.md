@@ -80,7 +80,7 @@ Keep these in a password manager; you fill them in as you go.
 select plan_id, currency, amount from billing.plan_prices where effective_to is null;
 ```
 
-Expect `premium_monthly NGN 1500.00` and `premium_annual NGN 15000.00`.
+Expect `premium_monthly NGN 3000.00` and `premium_annual NGN 30000.00`.
 
 ### 1.3 Auth settings
 

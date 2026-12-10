@@ -826,13 +826,13 @@ grant execute on function public.get_my_subscription() to authenticated;
 insert into billing.plans (id, name, description, billing_interval, benefits, display_order) values
   ('premium_monthly', 'Premium Monthly', 'Flexible monthly billing.', 'month',
    '["Full Premium"]'::jsonb, 1),
-  ('premium_annual', 'Premium Annual', 'Save ₦3,000 compared with twelve monthly payments.', 'year',
+  ('premium_annual', 'Premium Annual', 'Save ₦6,000 compared with twelve monthly payments.', 'year',
    '["Full Premium"]'::jsonb, 2)
 on conflict (id) do nothing;
 
 insert into billing.plan_prices (plan_id, currency, amount, change_reason)
 select v.plan_id, 'NGN', v.amount, 'Launch price (tax-inclusive, vendor-borne processing fees)'
-from (values ('premium_monthly', 1500.00), ('premium_annual', 15000.00)) as v(plan_id, amount)
+from (values ('premium_monthly', 3000.00), ('premium_annual', 30000.00)) as v(plan_id, amount)
 where not exists (
   select 1 from billing.plan_prices p where p.plan_id = v.plan_id and p.currency = 'NGN'
 );

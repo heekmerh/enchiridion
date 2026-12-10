@@ -101,8 +101,8 @@ Read this section carefully — it describes a recurring charge.
 **6.1 What you are agreeing to.** When you choose an auto-renewing plan, you
 authorise the provider you bought through (Google Play or, on our website,
 Flutterwave) to charge the plan price automatically at the start of each
-billing period, **until you cancel**. On the website the plans are ₦1,500
-monthly or ₦15,000 yearly; in the app, the price Google Play displays at
+billing period, **until you cancel**. On the website the plans are ₦3,000
+monthly or ₦30,000 yearly; in the app, the price Google Play displays at
 checkout applies. The plan, price, and billing interval are shown before you
 pay and confirmed afterwards. A website purchase can instead be made as a
 one-time payment for a single period that does not renew.
