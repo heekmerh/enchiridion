@@ -9,6 +9,7 @@ import styles from "./BookPage.module.css";
 import Accordion from "@/components/Accordion";
 import CheckoutModal from "@/components/CheckoutModal";
 import DistributorForm from "@/components/DistributorForm";
+import { ENCHIRIDION_HUBS } from "@/lib/hubs";
 
 const states = [
     "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno",
@@ -24,15 +25,17 @@ interface DistributorEntry {
     phone: string;
 }
 
+const hubAddress = (city: string) => ENCHIRIDION_HUBS.find((hub) => hub.city === city)?.address ?? "To be announced";
+
 const distributors: Record<string, DistributorEntry[]> = {
     "Kano": [
         { hub: "Enchiridion Hub", location: "Aminu Kano Teaching Hospital", phone: "0806 577 3610" },
     ],
     "FCT (Abuja)": [
-        { hub: "Enchiridion Hub", location: "To be announced", phone: "0806 577 3610" },
+        { hub: "Enchiridion Hub — Abuja", location: hubAddress("Abuja"), phone: "0806 577 3610" },
     ],
     "Benue": [
-        { hub: "Enchiridion Hub", location: "To be announced", phone: "0806 577 3610" },
+        { hub: "Enchiridion Hub — Makurdi", location: hubAddress("Makurdi"), phone: "0806 577 3610" },
     ],
     "Lagos": [
         { hub: "Enchiridion Hub", location: "27 Nurudeen Balogun Street, Royal Estate, Isheri-Igando Road, Isheri (by Impress Event Center)", phone: "0806 577 3610" },
@@ -43,7 +46,12 @@ const distributors: Record<string, DistributorEntry[]> = {
     ],
 };
 
-const sortedStates = [...states.filter((s) => distributors[s]), ...states.filter((s) => !distributors[s])];
+// Abuja first, then the other states with a distributor, then the rest.
+const sortedStates = [
+    "FCT (Abuja)",
+    ...states.filter((s) => s !== "FCT (Abuja)" && distributors[s]),
+    ...states.filter((s) => !distributors[s]),
+];
 
 export default function BookPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = use(params);
