@@ -174,9 +174,9 @@ class AboutScreen extends StatelessWidget {
                   'and, when you are signed in, synced to your account so it '
                   'follows you across devices. Your reading notes, pinned '
                   'notes, bookmarks, clips, and reading settings sync too, '
-                  'so moving to a new device loses nothing. Payments are '
-                  'processed on our website; Enchiridion never sees or stores '
-                  'your card or bank details.',
+                  'so moving to a new device loses nothing. Payments in the '
+                  'app are processed by Google Play; Enchiridion never sees '
+                  'or stores your card or bank details.',
                 ),
                 const SizedBox(height: 8),
                 const Text(
