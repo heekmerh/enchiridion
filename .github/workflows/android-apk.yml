@@ -1,16 +1,10 @@
 name: Android APKs and Play bundle
 
+# Builds run only when someone starts one by hand: Actions tab, pick
+# "Android APKs and Play bundle", then "Run workflow". Merges and pull
+# requests never start a build, so minutes and artifact storage are only
+# used when a build is wanted.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "enchiridion-app/enchiridion/**"
-      - ".github/workflows/android-apk.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "enchiridion-app/enchiridion/**"
-      - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
 concurrency:
@@ -100,7 +94,7 @@ jobs:
           path: enchiridion-app/enchiridion/build/app/outputs/flutter-apk/enchiridion-${{ github.run_number }}-arm64-v8a.apk
           archive: false
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Upload armeabi-v7a APK (older 32-bit phones)
         uses: actions/upload-artifact@v7
@@ -108,7 +102,7 @@ jobs:
           path: enchiridion-app/enchiridion/build/app/outputs/flutter-apk/enchiridion-${{ github.run_number }}-armeabi-v7a.apk
           archive: false
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Upload x86_64 APK (emulators and Chromebooks)
         uses: actions/upload-artifact@v7
@@ -116,7 +110,7 @@ jobs:
           path: enchiridion-app/enchiridion/build/app/outputs/flutter-apk/enchiridion-${{ github.run_number }}-x86_64.apk
           archive: false
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: Upload the Play bundle (upload this .aab to Play Console)
         uses: actions/upload-artifact@v7
@@ -124,4 +118,4 @@ jobs:
           path: enchiridion-app/enchiridion/build/app/outputs/bundle/release/enchiridion-${{ github.run_number }}.aab
           archive: false
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
