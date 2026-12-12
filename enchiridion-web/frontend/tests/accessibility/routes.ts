@@ -1,5 +1,5 @@
 export const routes = [
-    "/", "/about", "/refer", "/rewards", "/reviews", "/premium", "/privacy", "/terms",
+    "/", "/about", "/refer", "/rewards", "/reviews", "/premium", "/privacy", "/terms", "/copyright",
     "/reset-password", "/verify-email", "/unsubscribe", "/unsubscribe?token=fixture",
     "/auth/callback?error_description=Example%20sign-in%20failure",
     "/account/subscription", "/premium/processing", "/premium/processing?reference=fixture",

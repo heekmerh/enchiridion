@@ -166,7 +166,15 @@ class AboutScreen extends StatelessWidget {
                 const Text(AboutConfig.copyrightNotice),
                 const SizedBox(height: 8),
                 const Text(AboutConfig.thirdPartyMaterialNotice),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+                _LinkRow(
+                  url: AboutConfig.copyrightRequestUrl,
+                  label: 'Request credit or removal',
+                  icon: Icons.copyright_outlined,
+                  onOpen: () =>
+                      _openLink(context, AboutConfig.copyrightRequestUrl),
+                ),
+                const SizedBox(height: 12),
                 const Text(
                   'Your account holds your email address, display name, role, '
                   'and profile photo. Your study activity — answers, review '
