@@ -31,6 +31,28 @@ void main() {
     expect(offenders, isEmpty);
   });
 
+  test('the in-app legal documents link to no website purchase page', () {
+    // The account deletion page stays allowed: Play requires it.
+    const assetPatterns = [
+      'enchiridion.site/premium',
+      'enchiridion.site/app/subscribe',
+      'enchiridion.site/account/subscription',
+      'payments/flutterwave',
+      'checkout.flutterwave',
+    ];
+    final offenders = <String>[];
+    for (final file in Directory('assets/legal')
+        .listSync(recursive: true)
+        .whereType<File>()) {
+      final text = file.readAsStringSync().toLowerCase();
+      for (final pattern in assetPatterns) {
+        if (text.contains(pattern)) offenders.add('${file.path}: $pattern');
+      }
+    }
+
+    expect(offenders, isEmpty);
+  });
+
   test('the Flutterwave in-app checkout package is no longer a dependency', () {
     expect(File('pubspec.yaml').readAsStringSync(),
         isNot(contains('flutterwave')));

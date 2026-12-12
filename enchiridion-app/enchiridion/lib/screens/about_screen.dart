@@ -166,7 +166,15 @@ class AboutScreen extends StatelessWidget {
                 const Text(AboutConfig.copyrightNotice),
                 const SizedBox(height: 8),
                 const Text(AboutConfig.thirdPartyMaterialNotice),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+                _LinkRow(
+                  url: AboutConfig.copyrightRequestUrl,
+                  label: 'Request credit or removal',
+                  icon: Icons.copyright_outlined,
+                  onOpen: () =>
+                      _openLink(context, AboutConfig.copyrightRequestUrl),
+                ),
+                const SizedBox(height: 12),
                 const Text(
                   'Your account holds your email address, display name, role, '
                   'and profile photo. Your study activity — answers, review '
@@ -174,9 +182,9 @@ class AboutScreen extends StatelessWidget {
                   'and, when you are signed in, synced to your account so it '
                   'follows you across devices. Your reading notes, pinned '
                   'notes, bookmarks, clips, and reading settings sync too, '
-                  'so moving to a new device loses nothing. Payments are '
-                  'processed on our website; Enchiridion never sees or stores '
-                  'your card or bank details.',
+                  'so moving to a new device loses nothing. Payments in the '
+                  'app are processed by Google Play; Enchiridion never sees '
+                  'or stores your card or bank details.',
                 ),
                 const SizedBox(height: 8),
                 const Text(

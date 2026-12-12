@@ -67,31 +67,27 @@ offline. We may change what the free tier includes.
 Paid access unlocks the content described on the purchase page at the time
 you buy. Two shapes of purchase exist:
 
-**(a) One-time Premium period.** On our website you can pay once for a
-single monthly or yearly Premium period. It does not renew; when the period
-ends, your account reverts to the free tier until you buy again.
+**(a) One-time Premium period.** Premium bought outside the Android app may
+be a single monthly or yearly period paid once. It does not renew; when the
+period ends, your account reverts to the free tier.
 
 **(b) Auto-renewing subscription.** See §6.
 
-All prices are shown in Nigerian naira (₦) inclusive of any applicable tax
-and of Enchiridion's own payment-processing charges, before you pay. Prices
+The price, including any applicable tax, is shown before you pay. Prices
 may change; a change never applies to a period you have already paid for,
 and for subscriptions we will notify you as set out in §6.5. Charges your
 own bank or card issuer levies independently are outside our control.
 
-**Where you can buy Premium.** Premium is one subscription with the same
-benefits wherever you buy it, and it follows your Enchiridion account:
-
-- **In the Android app**, purchases are made through **Google Play Billing**.
-  Google Play shows the price in your local currency, takes the payment, and
-  its own terms apply to that payment.
-- **On our website** (https://www.enchiridion.site/premium), payments are
-  processed by **Flutterwave**. Your use of Flutterwave's checkout is also
-  subject to Flutterwave's own terms.
+**Buying Premium in the app.** In the Android app, purchases are made
+through **Google Play Billing**. Google Play shows the price in your local
+currency, takes the payment, and its own terms apply to that payment.
+Premium follows your Enchiridion account, so Premium you already hold on
+your account works in the app however it was paid for; that purchase stays
+with the provider you paid, under its own terms.
 
 Enchiridion never receives or stores your card or bank details. Access is
-granted only after our server independently verifies the payment with Google
-Play or Flutterwave. Altered, replayed, pending, or unverifiable payments grant
+granted only after our server independently verifies the payment with the
+provider you paid. Altered, replayed, pending, or unverifiable payments grant
 nothing, and one purchase can be linked to only one Enchiridion account.
 
 ## 6. Auto-renewing subscriptions
@@ -99,27 +95,24 @@ nothing, and one purchase can be linked to only one Enchiridion account.
 Read this section carefully — it describes a recurring charge.
 
 **6.1 What you are agreeing to.** When you choose an auto-renewing plan, you
-authorise the provider you bought through (Google Play or, on our website,
-Flutterwave) to charge the plan price automatically at the start of each
-billing period, **until you cancel**. On the website the plans are ₦3,000
-monthly or ₦30,000 yearly; in the app, the price Google Play displays at
-checkout applies. The plan, price, and billing interval are shown before you
-pay and confirmed afterwards. A website purchase can instead be made as a
-one-time payment for a single period that does not renew.
+authorise the provider you bought through (in the app, Google Play) to
+charge the plan price automatically at the start of each billing period,
+**until you cancel**. In the app, the price Google Play displays at checkout
+applies. The plan, price, and billing interval are shown before you pay and
+confirmed afterwards.
 
 **6.2 Renewal.** Your subscription renews automatically at the end of each
 billing period for another period of the same length, at the then-current
 price, unless you cancel before the renewal date. Your renewal date is shown
-in the app under **Profile → Subscription** and on the website under your
-account.
+in the app under **Profile → Subscription** and, for a subscription bought
+outside the app, where you bought it.
 
 **6.3 How to cancel.** You can cancel at any time, with no cancellation fee:
 
 - **bought in the app:** in your Google Play account (Play Store → Payments
   and subscriptions → Subscriptions). **Profile → Subscription → Manage in
   Google Play** opens it for you;
-- **bought on the website:** from your account page at
-  https://www.enchiridion.site/account/subscription;
+- **bought outside the app:** from your account where you bought it;
 - in either case, by emailing support@enchiridion.site from your registered
   address.
 
@@ -158,7 +151,7 @@ access has been granted, except:
 
 To request a refund, email support@enchiridion.site with your registered
 email address and the payment reference within 30 days of the charge. We aim
-to respond within 5 business days. Refunds for website purchases are made to the original payment method.
+to respond within 5 business days. Refunds for purchases made outside the app are made to the original payment method.
 Purchases made through Google Play are also covered by Google Play's refund
 policies; you can request a refund from Google Play directly, and a refunded
 Google Play purchase ends the Premium access it paid for.

@@ -152,3 +152,35 @@ def test_no_discount_after_a_first_paid_book(client, db_url, monkeypatch):
         db.execute("INSERT INTO enchiridion_web.payments(reference, transaction_id, email, amount, currency) "
                    "VALUES ('old', '1', 'guest@example.com', 10500, 'NGN')")
     assert _order(client, monkeypatch, refCode="ref")["amount"] == 11500
+
+
+COPYRIGHT_REQUEST = {
+    "name": "Ada Photographer", "email": "Ada@Example.com", "action": "remove",
+    "content": "Knee X-ray in Radiology, chapter 3", "ownership": "I took this photo; original at my portfolio site",
+}
+
+
+def test_copyright_request_queues_a_support_alert(client, db_url):
+    response = client.post("/api/v1/communications/copyright-request", json=COPYRIGHT_REQUEST)
+    assert response.status_code == 202
+    rows = fetch(db_url, "SELECT kind, recipient, payload FROM enchiridion_web.email_outbox")
+    assert len(rows) == 1
+    assert rows[0]["kind"] == "support_alert"
+    assert rows[0]["recipient"] == mailer.support_email()
+    assert rows[0]["payload"]["subject"] == "Copyright request: remove content"
+    assert rows[0]["payload"]["fields"]["Email"] == "ada@example.com"
+    notifications.deliver_lead_emails.assert_called()
+
+
+def test_copyright_request_from_a_bot_is_dropped(client, db_url):
+    response = client.post("/api/v1/communications/copyright-request",
+                           json={**COPYRIGHT_REQUEST, "website": "http://spam.example"})
+    assert response.status_code == 202
+    assert fetch(db_url, "SELECT count(*) AS count FROM enchiridion_web.email_outbox")[0]["count"] == 0
+
+
+def test_copyright_request_needs_a_valid_email_and_action(client):
+    assert client.post("/api/v1/communications/copyright-request",
+                       json={**COPYRIGHT_REQUEST, "email": "not-an-email"}).status_code == 422
+    assert client.post("/api/v1/communications/copyright-request",
+                       json={**COPYRIGHT_REQUEST, "action": "sue"}).status_code == 422

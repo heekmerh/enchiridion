@@ -8,13 +8,16 @@ class AboutConfig {
   static const String websiteUrl = 'https://www.enchiridion.site';
 
   static const String physicalCopyUrl =
-      'https://www.enchiridion.site/get-paperback';
+      'https://www.enchiridion.site/#books';
 
   static const String termsUrl = 'https://www.enchiridion.site/terms';
 
   static const String termsVersion = '1.2';
 
   static const String privacyPolicyUrl = 'https://www.enchiridion.site/privacy';
+
+  static const String copyrightRequestUrl =
+      'https://www.enchiridion.site/copyright';
 
   static const String aboutAppBlurb =
       'Enchiridion is an offline-first clinical companion: textbooks, '
@@ -34,10 +37,9 @@ class AboutConfig {
       'and original text may not be reproduced without permission.';
 
   static const String thirdPartyMaterialNotice =
-      'Some images and practice questions were gathered from third-party '
-      'sources and are not owned by Enchiridion. They remain the property of '
-      'their owners and are included for educational purposes. To request '
-      'credit or removal, email $contactEmail.';
+      'If you believe an image or question in Enchiridion uses your work '
+      'without permission, email $contactEmail and we will credit or '
+      'remove it promptly.';
 
   static const String contactEmail = 'support@enchiridion.site';
 
