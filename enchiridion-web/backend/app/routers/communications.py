@@ -1,9 +1,10 @@
 """Marketing consent and unsubscribe handling, kept separate from essential account email."""
 
 import uuid
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, EmailStr, Field
 
 from ..auth import CurrentUser, current_active_user
 from ..billing import notifications
@@ -91,3 +92,31 @@ async def unsubscribe(body: UnsubscribeRequest, db=DB):
 @router.post("/dispatch-mine")
 async def dispatch_mine(user: CurrentUser = USER, db=DB):
     return await notifications.dispatch(db, user_id=user.id, limit=5)
+
+
+class CopyrightRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    content: str = Field(min_length=5, max_length=2000)
+    ownership: str = Field(min_length=5, max_length=2000)
+    action: Literal["remove", "credit"]
+    credit_line: str = Field(default="", max_length=300)
+    # Hidden field that people never see; anything typed into it is a bot.
+    website: str = Field(default="", max_length=200)
+
+
+@router.post("/copyright-request", status_code=202)
+async def copyright_request(body: CopyrightRequest, background: BackgroundTasks, db=DB):
+    """Takes a rights holder's credit or removal request and queues it to the support inbox.
+
+    The outbox row is kept after sending, so it doubles as the log of every request received."""
+    if body.website:
+        return {"received": True}
+    wants = "Remove" if body.action == "remove" else "Credit"
+    await notifications.enqueue_support_alert(
+        db, subject=f"Copyright request: {wants.lower()} content", dedupe_key=f"copyright:{uuid.uuid4()}",
+        fields={"Request": wants, "Name": body.name, "Email": body.email.lower(), "Content and where it appears": body.content,
+                "Why it is theirs": body.ownership, "Credit wanted": body.credit_line},
+    )
+    background.add_task(notifications.deliver_lead_emails)
+    return {"received": True}

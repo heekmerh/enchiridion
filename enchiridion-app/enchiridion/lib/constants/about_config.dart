@@ -16,6 +16,9 @@ class AboutConfig {
 
   static const String privacyPolicyUrl = 'https://www.enchiridion.site/privacy';
 
+  static const String copyrightRequestUrl =
+      'https://www.enchiridion.site/copyright';
+
   static const String aboutAppBlurb =
       'Enchiridion is an offline-first clinical companion: textbooks, '
       'calculators, instrumentation guides, OSCE stations, and exam prep '
